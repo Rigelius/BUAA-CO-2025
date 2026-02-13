@@ -1,0 +1,102 @@
+.macro readInt(%int)
+	li $v0,5
+	syscall
+	move %int,$v0
+.end_macro
+.macro printInt(%int)
+	move $a0,%int
+	li $v0,1
+	syscall
+.end_macro
+.macro printStr(%str)
+	la $a0,%str
+	li $v0,4
+	syscall
+.end_macro
+.macro for(%reg,%begin,%end,%for,%for_end)
+	move %reg,%begin
+	%for:
+		slt $t7,%reg,%end
+		beq $t7,$0,%for_end
+.end_macro
+.macro for_end(%reg,%for,%for_end)
+		add %reg,%reg,1
+		j %for
+	%for_end:
+.end_macro
+.macro for1(%reg,%begin,%end,%for,%for_end)
+	move %reg,%begin
+	%for:
+		sge $t7,%reg,%end
+		beq $t7,$0,%for_end
+.end_macro
+.macro for1_end(%reg,%for,%for_end)
+		sub %reg,%reg,1
+		j %for
+	%for_end:
+.end_macro
+.macro return0
+	li $v0,10
+	syscall
+.end_macro
+
+.eqv n,$s0
+.eqv i,$s1
+.eqv jj,$s2
+.eqv l,$s3
+.eqv final,$s4
+.eqv carry,$s5
+.eqv t,$t0
+.eqv t1,$t1
+.eqv t2,$t2
+.eqv t3,$t3
+.eqv t4,$t4
+.eqv temp,$t5
+.data
+ans:.space 4040
+.text
+readInt(n)
+move $a0,n
+jal f
+return0
+f:
+	move n,$a0
+	li t,1
+	sw t,ans+0
+	li l,1
+	add final,n,1
+	for(i,l,final,f1,f1e)
+		li carry,0
+		for(jj,$0,l,f2,f2e)
+			sll t1,jj,2
+			lw temp,ans(t1)
+			mult temp,i
+			mflo temp
+			add temp,temp,carry
+			li t,10
+			div temp,t
+			mfhi t
+			sw t,ans(t1)
+			mflo carry
+		for_end(jj,f2,f2e)
+		while:
+			sgt t,carry,$0
+			beq t,$0,while_end
+			li t,10
+			div carry,t
+			mfhi t2
+			sll t1,l,2
+			sw t2,ans(t1)
+			add l,l,1
+			mflo t2
+			move carry,t2
+			j while
+		while_end:
+	for_end(i,f1,f1e)
+	sub final,l,1
+	for1(jj,final,$0,f4,f4e)
+		sll t,jj,2
+		lw t,ans(t)
+		printInt(t)
+	for1_end(jj,f4,f4e)
+	jr $ra

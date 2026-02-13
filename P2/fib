@@ -1,0 +1,66 @@
+.macro readInt(%int)
+	li $v0,5
+	syscall
+	move %int,$v0
+.end_macro
+.macro printInt(%int)
+	move $a0,%int
+	li $v0,1
+	syscall
+.end_macro
+.macro return0
+	li $v0,10
+	syscall
+.end_macro
+.macro push(%r)
+	add $sp,$sp,-4
+	sw %r,($sp)
+.end_macro
+.macro pop(%r)
+	lw %r,($sp)
+	add $sp,$sp,4
+.end_macro
+.eqv n,$s0
+.eqv x,$s1
+.eqv final1,$s2
+.eqv final2,$s3
+.eqv t,$t0
+.eqv t1,$t1
+
+.text
+readInt(n)
+move $a0,n
+jal fib
+printInt($v0)
+return0
+
+fib:
+	push($ra)
+	push(x)
+	push(final1)
+	push(final2)
+	
+	move x,$a0
+	seq t,x,0
+	seq t1,x,1
+	or t,t,t1
+	beq t,$0,if_end
+	if:
+		li $v0,1
+		j exit
+	if_end:
+		sub $a0,x,1
+		jal fib
+		move final1,$v0
+		
+		sub $a0,x,2
+		jal fib
+		move final2,$v0
+		add $v0,final1,final2
+		j exit
+	exit:
+		pop(final2)
+		pop(final1)
+		pop(x)
+		pop($ra)
+		jr $ra

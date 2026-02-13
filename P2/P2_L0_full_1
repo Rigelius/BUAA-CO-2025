@@ -1,0 +1,97 @@
+.macro readInt(%int)
+	li $v0,5
+	syscall
+	move %int,$v0
+.end_macro
+.macro printInt(%int)
+	move $a0,%int
+	li $v0,1
+	syscall
+.end_macro
+.macro printStr(%str)
+	la $a0,%str
+	li $v0,4
+	syscall
+.end_macro
+.macro for(%reg,%begin,%end,%for,%for_end)
+	move %reg,%begin
+	%for:
+		slt $t7,%reg,%end
+		beq $t7,$0,%for_end
+.end_macro
+.macro for_end(%reg,%for,%for_end)
+		add %reg,%reg,1
+		j %for
+	%for_end:
+.end_macro
+.macro return0
+	li $v0,10
+	syscall
+.end_macro
+.macro push(%r)
+	add $sp,$sp,-4
+	sw %r,0($sp)
+.end_macro
+.macro pop(%r)
+	lw %r,0($sp)
+	add $sp,$sp,4
+.end_macro
+.eqv n,$s0
+.eqv i,$s1
+.eqv index,$s2
+.eqv t,$t0
+.eqv t1,$t1
+
+.data
+symbol:.space 28
+array:.space 28
+enter:.asciiz "\n"
+space:.asciiz " "
+.text
+readInt(n)
+li $a0,0
+jal FullArray
+return0
+
+FullArray:
+	move index,$a0
+	if:
+		sge t,index,n
+		beq t,$0,if_end
+		for(i,$0,n,f1,f1e)
+			sll t,i,2
+			lw t,array(t)
+			printInt(t)
+			printStr(space)
+		for_end(i,f1,f1e)
+		printStr(enter)
+		jr $ra
+	if_end:
+	for(i,$0,n,f2,f2e)
+		if1:
+			sll t,i,2
+			lw t,symbol(t)
+			seq t,t,$0
+			beq t,$0,if1_end
+			
+			add t,i,1
+			sll t1,index,2
+			sw t,array(t1)
+			li t,1
+			sll t1,i,2
+			sw t,symbol(t1)
+			push($ra)
+			push(i)
+			push(index)
+			#这里要记得保存index的值
+			add $a0,index,1
+			jal FullArray
+			pop(index)
+			pop(i)
+			pop($ra)
+			li t,0
+			sll t1,i,2
+			sw t,symbol(t1)
+		if1_end:
+	for_end(i,f2,f2e)
+	jr $ra

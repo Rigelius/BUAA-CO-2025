@@ -1,0 +1,38 @@
+# Compiled / output files
+*.o
+*.exe
+*.out
+*.class
+*.pyc
+__pycache__/
+
+# Simulation intermediates
+*.vvp
+*.vcd
+*.lxt
+
+# MARS / Logisim intermediates
+*.jar
+code.txt
+code.asm
+mars_output.txt
+my_cpu_output.txt
+std_info.txt
+src_info.txt
+src_running_res.txt
+src_test.circ
+mips_code.txt
+mips_hex_code.txt
+mips_sim
+
+# Archives
+*.zip
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/

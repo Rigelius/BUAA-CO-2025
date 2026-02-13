@@ -1,0 +1,106 @@
+.macro readInt(%int)
+	li $v0,5
+	syscall
+	move %int,$v0
+.end_macro
+.macro printInt(%int)
+	move $a0,%int
+	li $v0,1
+	syscall
+.end_macro
+.macro printStr(%str)
+	la $a0,%str
+	li $v0,4
+	syscall
+.end_macro
+.macro index(%ans,%i,%j,%n)
+	mult %i,%n
+	mflo %ans
+	add %ans,%ans,%j
+	sll %ans,%ans,2
+.end_macro
+#一定要注意这里%n是列数
+.macro for(%reg,%begin,%end,%for,%for_end)
+	move %reg,%begin
+	%for:
+		slt $t7,%reg,%end
+		beq $t7,$0,%for_end
+.end_macro
+.macro for_end(%reg,%for,%for_end)
+		add %reg,%reg,1
+		j %for
+	%for_end:
+.end_macro
+.macro for1(%reg,%begin,%m1,%m2,%for,%for_end)
+	move %reg,%begin
+	%for:
+		sub $t7,%m1,%m2
+		add $t7,$t7,1
+		slt $t7,%reg,$t7
+		beq $t7,$0,%for_end
+.end_macro
+.macro return0
+	li $v0,10
+	syscall
+.end_macro
+.eqv m1,$s0
+.eqv n1,$s1
+.eqv m2,$s2
+.eqv n2,$s3
+.eqv ans,$s4
+.eqv i,$t0
+.eqv jj,$t1
+.eqv k,$t2
+.eqv l,$t3
+.eqv t,$t4
+.eqv t1,$t5
+.eqv t2,$t6
+
+.data
+f:.space 500
+h:.space 500
+enter:.asciiz "\n"
+space:.asciiz " "
+.text
+readInt(m1)
+readInt(n1)
+readInt(m2)
+readInt(n2)
+for(i,$0,m1,f1,f1e)
+	for(jj,$0,n1,f2,f2e)
+		readInt(t)
+		index(t1,i,jj,n1)
+		sw t,f(t1)
+	for_end(jj,f2,f2e)
+for_end(i,f1,f1e)
+for(i,$0,m2,f3,f3e)
+	for(jj,$0,n2,f4,f4e)
+		readInt(t)
+		index(t1,i,jj,n2)
+		sw t,h(t1)
+	for_end(jj,f4,f4e)
+for_end(i,f3,f3e)
+
+
+for1(i,$0,m1,m2,f5,f5e)
+	for1(jj,$0,n1,n2,f6,f6e)
+		li ans,0
+		for(k,$0,m2,f7,f7e)
+			for(l,$0,n2,f8,f8e)
+				add t1,i,k
+				add t2,jj,l
+				index(t,t1,t2,n1)
+				lw t1,f(t)
+				index(t,k,l,n2)
+				lw t2,h(t)
+				mult t1,t2
+				mflo t
+				add ans,ans,t
+			for_end(l,f8,f8e)
+		for_end(k,f7,f7e)
+		printInt(ans)
+		printStr(space)
+	for_end(jj,f6,f6e)
+	printStr(enter)
+for_end(i,f5,f5e)
+return0

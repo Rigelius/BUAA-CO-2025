@@ -1,0 +1,96 @@
+.eqv n,$s0
+.eqv a,$s1
+.eqv bb,$s2
+.eqv i,$s3
+.eqv jj,$s4
+.eqv k,$s5
+.eqv t,$t0
+.eqv t1,$t1
+.eqv ans,$t2
+.eqv s1,$t3
+.eqv s2,$t4
+.macro readInt(%int)
+	li $v0,5
+	syscall
+	move %int,$v0
+.end_macro
+.macro printInt(%int)
+	move $a0,%int
+	li $v0,1
+	syscall
+.end_macro
+.macro printStr(%str)
+	move $a0,%str
+	li $v0,4
+	syscall
+.end_macro
+.macro index(%ans,%i,%j,%n)
+	mult %i,%n
+	mflo %ans
+	add %ans,%ans,%j
+	sll %ans,%ans,2
+.end_macro
+.macro return0
+	li $v0,10
+	syscall
+.end_macro
+.macro for(%reg,%begin,%end,%for,%for_end)
+	move %reg,%begin
+	%for:
+		slt $t7,%reg,%end
+		beq $t7,$0,%for_end
+.end_macro
+.macro for_end(%reg,%for,%for_end)
+		add %reg,%reg,1
+		j %for
+	%for_end:
+.end_macro
+.data
+aa:.space 400
+bbb:.space 400
+space:.asciiz " "
+line:.asciiz "\n"
+.text
+la a,aa
+la bb,bbb
+la s1,space
+la s2,line
+readInt(n)
+for(i,$0,n,for1,for1_end)
+	for(jj,$0,n,for2,for2_end)	
+		index(t,i,jj,n)
+		add t,t,a
+		readInt(t1)
+		sw t1,0(t)
+	for_end(jj,for2,for2_end)
+for_end(i,for1,for1_end)
+
+for(i,$0,n,for3,for3_end)	
+	for(jj,$0,n,for4,for4_end)		
+		index(t,i,jj,n)
+		add t,t,bb
+		readInt(t1)
+		sw t1,0(t)
+	for_end(jj,for4,for4_end)
+for_end(i,for3,for3_end)
+
+for(i,$0,n,for5,for5_end)
+	for(jj,$0,n,for6,for6_end)	
+		li ans,0
+		for(k,$0,n,for7,for7_end)
+			index(t,i,k,n)
+			add t,t,a
+			lw t,0(t)
+			index(t1,k,jj,n)
+			add t1,t1,bb
+			lw t1,0(t1)
+			mult t,t1
+			mflo t
+			add ans,ans,t
+		for_end(k,for7,for7_end)
+		printInt(ans)
+		printStr(s1)
+	for_end(jj,for6,for6_end)
+	printStr(s2)
+for_end(i,for5,for5_end)
+return0

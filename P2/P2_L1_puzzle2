@@ -1,0 +1,163 @@
+.macro readInt(%int)
+	li $v0,5
+	syscall
+	move %int,$v0
+.end_macro
+.macro printInt(%int)
+	move $a0,%int
+	li $v0,1
+	syscall
+.end_macro
+.macro index(%ans,%i,%j,%n)
+	mult %i,%n
+	mflo %ans
+	add %ans,%ans,%j
+	sll %ans,%ans,2
+.end_macro
+.macro return0
+	li $v0,10
+	syscall
+.end_macro
+#是<=
+.macro for(%reg,%begin,%end,%off,%for,%for_end)
+	move %reg,%begin
+	%for:
+		add $t9,%end,%off
+		sle $t9,%reg,$t9
+		beq $t9,$0,%for_end
+.end_macro
+.macro for_end(%reg,%for,%for_end)
+		add %reg,%reg,1
+		j %for
+	%for_end:
+.end_macro
+.macro push(%r)
+	add $sp,$sp,-4
+	sw %r,($sp)
+.end_macro
+.macro pop(%r)
+	lw %r,($sp)
+	add $sp,$sp,4
+.end_macro
+.eqv n,$s0
+.eqv m,$s1
+.eqv ans,$s2
+.eqv i1,$s3
+.eqv j1,$s4
+.eqv i2,$s5
+.eqv j2,$s6
+.eqv col,$s7
+.eqv x1,$t0
+.eqv y1,$t1
+.eqv x,$t2
+.eqv y,$t3
+.eqv i,$t4
+.eqv jj,$t5
+.eqv t,$t6
+.eqv t1,$t7
+.eqv t2,$t8
+.data
+a:.space 576
+vis:.space 576
+dx: .word 0
+	.word -1
+	.word 1
+	.word 0
+dy: .word 1
+	.word 0
+	.word 0
+	.word -1
+.text
+#这里可能还要把vis数组清零
+li ans,0
+li col,12
+readInt(n)
+readInt(m)
+for(i,$0,n,1,f1,f1e)
+	for(jj,$0,m,1,f2,f2e)
+		index(t,i,jj,col)
+		li t1,1
+		sw t1,a(t)
+	for_end(jj,f2,f2e)
+for_end(i,f1,f1e)
+li t,1
+for(i,t,n,0,f3,f3e)
+	li t,1
+	for(jj,t,m,0,f4,f4e)
+		index(t,i,jj,col)
+		readInt(t1)
+		sw t1,a(t)
+	for_end(jj,f4,f4e)
+for_end(i,f3,f3e)
+
+readInt(i1)
+readInt(j1)
+readInt(i2)
+readInt(j2)
+li t1,1
+index(t,i1,j1,col)
+sw t1,vis(t)
+move $a0,i1
+move $a1,j1
+jal dfs
+printInt(ans)
+return0
+
+dfs:
+	push($ra)
+	push(i)
+	push(x)
+	push(y)
+	push(x1)
+	push(y1)
+	
+	move x,$a0
+	move y,$a1
+	if:
+		seq t,x,i2
+		seq t1,y,j2
+		and t,t,t1
+		beq t,$0,if_end
+		add ans,ans,1
+		j exit
+	if_end:
+		for(i,$0,$0,3,f5,f5e)
+			sll t,i,2
+			lw t,dx(t)
+			add x1,x,t
+			sll t,i,2
+			lw t,dy(t)
+			add y1,y,t
+			if2:
+				index(t,x1,y1,col)
+				lw t,a(t)
+				seq t,t,$0
+				index(t1,x1,y1,col)
+				lw t1,vis(t1)
+				seq t1,t1,$0
+				and t,t,t1
+				beq t,$0,if2_end
+				
+				li t,1
+				index(t1,x1,y1,col)
+				sw t,vis(t1)
+				move $a0,x1
+				move $a1,y1
+				jal dfs
+				li t,0
+				index(t1,x1,y1,col)
+				sw t,vis(t1)
+			if2_end:
+				
+		for_end(i,f5,f5e)
+		j exit
+	exit:
+		pop(y1)
+		pop(x1)
+		pop(y)
+		pop(x)
+		pop(i)
+		pop($ra)
+		jr $ra
+#这道题，一开始丢了pop($ra),函数末尾jr $ra也放错了，应该放在最后，交了一次还是WA，
+#这是因为index的最后一个参数应该是声明时数组的列数(12)，而不是实际列数(m)
